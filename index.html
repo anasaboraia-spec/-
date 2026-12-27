@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دروس الأولاد" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>متابعة دروس الأولاد</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+    }
+    header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #1e293b; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .stat .val { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat.paid .val { color: var(--success); }
+    .stat.due .val { color: var(--danger); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .kid-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+    }
+    .kid-info strong { font-size: 15px; display: block; color: #0f172a; }
+    .kid-info span { font-size: 13px; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-unpaid { background: #fee2e2; color: #991b1b; }
+
+    .hidden { display: none; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .month-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .month-bar select, .month-bar input { width: auto; min-width: 130px; padding: 7px 10px; font-size: 13px; }
+    .backup-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📚 متابعة دروس الأولاد</h1>
+        <p>إدارة المواد، المدرسين، الواتساب، الحصص الشهرية، وحالة الدفع</p>
+      </div>
+      <div class="month-bar">
+        <select id="filterKid" onchange="renderAll()">
+          <option value="all">كل الأولاد</option>
+        </select>
+        <input type="month" id="filterMonth" onchange="renderAll()" />
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="label">إجمالي الشهرية المتوقعة</div>
+        <div class="val" id="statExpected">0 ج</div>
+      </div>
+      <div class="stat">
+        <div class="label">إجمالي الحصص المسجلة</div>
+        <div class="val" id="statSessionsTotal">0 ج</div>
+      </div>
+      <div class="stat paid">
+        <div class="label">المدفوع (وصل)</div>
+        <div class="val" id="statPaid">0 ج</div>
+      </div>
+      <div class="stat due">
+        <div class="label">المتبقي (لم يُدفع)</div>
+        <div class="val" id="statDue">0 ج</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('kids', this)">👨‍👦 الأولاد</button>
+      <button class="tab-btn" onclick="showTab('subjects', this)">📖 المواد والمدرسين</button>
+      <button class="tab-btn" onclick="showTab('sessions', this)">✅ الحصص والدفع</button>
+      <button class="tab-btn" onclick="showTab('backup', this)">💾 نسخة احتياطية</button>
+    </div>
+
+    <!-- تبويب الأولاد -->
+    <section id="tab-kids" class="card">
+      <h2>إضافة / تعديل بيانات الأولاد</h2>
+      <div class="form-grid">
+        <div>
+          <label>اسم الابن</label>
+          <input type="text" id="kidName" placeholder="مثال: أحمد" />
+        </div>
+        <div>
+          <label>المرحلة الدراسية</label>
+          <input type="text" id="kidGrade" placeholder="مثال: الصف السادس الابتدائي" />
+        </div>
+      </div>
+      <input type="hidden" id="editKidId" />
+      <button class="btn btn-primary" onclick="saveKid()" id="saveKidBtn">➕ إضافة الابن</button>
+      <button class="btn btn-light hidden" onclick="cancelEditKid()" id="cancelKidBtn">إلغاء التعديل</button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div id="kidsList"></div>
+    </section>
+
+    <!-- تبويب المواد والمدرسين -->
+    <section id="tab-subjects" class="card hidden">
+      <h2>إضافة / تعديل مادة ومدرس</h2>
+      <div class="form-grid">
+        <div>
+          <label>الابن</label>
+          <select id="subKidId"></select>
+        </div>
+        <div>
+          <label>اسم المادة</label>
+          <input type="text" id="subName" placeholder="مثال: رياضيات" />
+        </div>
+        <div>
+          <label>اسم المدرس</label>
+          <input type="text" id="subTeacher" placeholder="مثال: أ/ محمد" />
+        </div>
+        <div>
+          <label>رقم الموبايل (واتس)</label>
+          <input type="tel" id="subPhone" placeholder="010xxxxxxxx" />
+        </div>
+        <div>
+          <label>سعر الحصة (جنيه)</label>
+          <input type="number" id="subPrice" min="0" placeholder="100" />
+        </div>
+        <div>
+          <label>عدد الحصص بالشهر</label>
+          <input type="number" id="subCount" min="1" value="8" />
+        </div>
+      </div>
+      <input type="hidden" id="editSubId" />
+      <button class="btn btn-primary" onclick="saveSubject()" id="saveSubBtn">➕ إضافة المادة</button>
+      <button class="btn btn-light hidden" onclick="cancelEditSub()" id="cancelSubBtn">إلغاء التعديل</button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الابن</th>
+              <th>المرحلة</th>
+              <th>المادة</th>
+              <th>المدرس</th>
+              <th>واتساب</th>
+              <th>سعر الحصة</th>
+              <th>حصص/شهر</th>
+              <th>إجمالي الشهرية</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="subjectsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب الحصص والدفع -->
+    <section id="tab-sessions" class="card hidden">
+      <h2>تسجيل حصة ومتابعة الدفع</h2>
+      <div class="form-grid">
+        <div>
+          <label>اختر المادة (والابن)</label>
+          <select id="sesSubId"></select>
+        </div>
+        <div>
+          <label>تاريخ الحصة</label>
+          <input type="date" id="sesDate" />
+        </div>
+        <div>
+          <label>حالة الدفع</label>
+          <select id="sesPaid">
+            <option value="false">لم يُدفع بعد</option>
+            <option value="true">تم الدفع ✅</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addSession()">➕ تسجيل الحصة</button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>الابن</th>
+              <th>المادة</th>
+              <th>المدرس</th>
+              <th>السعر</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- تبويب النسخة الاحتياطية -->
+    <section id="tab-backup" class="card hidden">
+      <h2>النسخة الاحتياطية ونقل البيانات</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        تقدر تحفظ كل بيانات الدروس في ملف واحد وتسترجعها في أي وقت أو تنقلها لموبايل تاني.
+      </p>
+      <div class="backup-bar">
+        <button class="btn btn-primary" onclick="exportBackup()">⬇️ تحميل نسخة احتياطية (JSON)</button>
+        <label class="btn btn-success" style="margin:0;">
+          ⬆️ استعادة نسخة احتياطية
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-danger" onclick="resetAllData()">🗑️ مسح كل البيانات</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kids_lessons_app_v1';
+
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      kids: [
+        { id: 'k1', name: 'الابن الأول', grade: 'الصف السادس الابتدائي' },
+        { id: 'k2', name: 'الابن الثاني', grade: 'المرحلة الدراسية' }
+      ],
+      subjects: [],
+      sessions: []
+    };
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderAll();
+    }
+
+    function genId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function initDates() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      document.getElementById('filterMonth').value = `${yyyy}-${mm}`;
+      document.getElementById('sesDate').value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function showTab(name, btn) {
+      ['kids', 'subjects', 'sessions', 'backup'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function formatWaLink(phone) {
+      if (!phone) return null;
+      let clean = phone.replace(/\D/g, '');
+      if (clean.startsWith('01')) clean = '2' + clean;
+      return `https://wa.me/${clean}`;
+    }
+
+    function saveKid() {
+      const name = document.getElementById('kidName').value.trim();
+      const grade = document.getElementById('kidGrade').value.trim();
+      const editId = document.getElementById('editKidId').value;
+      if (!name) return alert('من فضلك أدخل اسم الابن');
+
+      if (editId) {
+        const k = data.kids.find(x => x.id === editId);
+        if (k) { k.name = name; k.grade = grade; }
+      } else {
+        data.kids.push({ id: genId(), name, grade });
+      }
+      cancelEditKid();
+      saveData();
+    }
+
+    function editKid(id) {
+      const k = data.kids.find(x => x.id === id);
+      if (!k) return;
+      document.getElementById('kidName').value = k.name;
+      document.getElementById('kidGrade').value = k.grade;
+      document.getElementById('editKidId').value = k.id;
+      document.getElementById('saveKidBtn').textContent = '💾 حفظ التعديل';
+      document.getElementById('cancelKidBtn').classList.remove('hidden');
+    }
+
+    function cancelEditKid() {
+      document.getElementById('kidName').value = '';
+      document.getElementById('kidGrade').value = '';
+      document.getElementById('editKidId').value = '';
+      document.getElementById('saveKidBtn').textContent = '➕ إضافة الابن';
+      document.getElementById('cancelKidBtn').classList.add('hidden');
+    }
+
+    function deleteKid(id) {
+      if (!confirm('هل تريد حذف هذا الابن وجميع مواده وحصصه؟')) return;
+      data.kids = data.kids.filter(k => k.id !== id);
+      const removedSubs = data.subjects.filter(s => s.kidId === id).map(s => s.id);
+      data.subjects = data.subjects.filter(s => s.kidId !== id);
+      data.sessions = data.sessions.filter(se => !removedSubs.includes(se.subId));
+      saveData();
+    }
+
+    function saveSubject() {
+      const kidId = document.getElementById('subKidId').value;
+      const name = document.getElementById('subName').value.trim();
+      const teacher = document.getElementById('subTeacher').value.trim();
+      const phone = document.getElementById('subPhone').value.trim();
+      const price = Number(document.getElementById('subPrice').value) || 0;
+      const count = Number(document.getElementById('subCount').value) || 0;
+      const editId = document.getElementById('editSubId').value;
+
+      if (!kidId) return alert('اختر الابن أولاً');
+      if (!name) return alert('من فضلك أدخل اسم المادة');
+
+      if (editId) {
+        const s = data.subjects.find(x => x.id === editId);
+        if (s) Object.assign(s, { kidId, name, teacher, phone, price, count });
+      } else {
+        data.subjects.push({ id: genId(), kidId, name, teacher, phone, price, count });
+      }
+      cancelEditSub();
+      saveData();
+    }
+
+    function editSubject(id) {
+      const s = data.subjects.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('subKidId').value = s.kidId;
+      document.getElementById('subName').value = s.name;
+      document.getElementById('subTeacher').value = s.teacher;
+      document.getElementById('subPhone').value = s.phone;
+      document.getElementById('subPrice').value = s.price;
+      document.getElementById('subCount').value = s.count;
+      document.getElementById('editSubId').value = s.id;
+      document.getElementById('saveSubBtn').textContent = '💾 حفظ التعديل';
+      document.getElementById('cancelSubBtn').classList.remove('hidden');
+    }
+
+    function cancelEditSub() {
+      document.getElementById('subName').value = '';
+      document.getElementById('subTeacher').value = '';
+      document.getElementById('subPhone').value = '';
+      document.getElementById('subPrice').value = '';
+      document.getElementById('subCount').value = '8';
+      document.getElementById('editSubId').value = '';
+      document.getElementById('saveSubBtn').textContent = '➕ إضافة المادة';
+      document.getElementById('cancelSubBtn').classList.add('hidden');
+    }
+
+    function deleteSubject(id) {
+      if (!confirm('هل تريد حذف هذه المادة وحصصها المسجلة؟')) return;
+      data.subjects = data.subjects.filter(s => s.id !== id);
+      data.sessions = data.sessions.filter(se => se.subId !== id);
+      saveData();
+    }
+
+    function addSession() {
+      const subId = document.getElementById('sesSubId').value;
+      const date = document.getElementById('sesDate').value;
+      const paid = document.getElementById('sesPaid').value === 'true';
+      if (!subId) return alert('أضف مادة أولاً من تبويب المواد والمدرسين');
+      if (!date) return alert('اختر تاريخ الحصة');
+
+      const sub = data.subjects.find(s => s.id === subId);
+      data.sessions.push({
+        id: genId(),
+        subId,
+        date,
+        price: sub ? sub.price : 0,
+        paid
+      });
+      saveData();
+    }
+
+    function togglePaid(id) {
+      const se = data.sessions.find(x => x.id === id);
+      if (se) se.paid = !se.paid;
+      saveData();
+    }
+
+    function deleteSession(id) {
+      if (!confirm('حذف هذه الحصة؟')) return;
+      data.sessions = data.sessions.filter(se => se.id !== id);
+      saveData();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kids_lessons_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.kids) && Array.isArray(parsed.subjects) && Array.isArray(parsed.sessions)) {
+            data = parsed;
+            saveData();
+            alert('تم استعادة النسخة الاحتياطية بنجاح!');
+          } else {
+            alert('ملف النسخة الاحتياطية غير صالح.');
+          }
+        } catch (err) {
+          alert('حدث خطأ أثناء قراءة الملف.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('تحذير: سيتم مسح جميع البيانات المسجلة نهائياً. هل أنت متأكد؟')) return;
+      data = { kids: [], subjects: [], sessions: [] };
+      saveData();
+    }
+
+    function renderAll() {
+      const filterMonth = document.getElementById('filterMonth').value;
+      const kidFilterEl = document.getElementById('filterKid');
+      const prevFilter = kidFilterEl.value;
+      kidFilterEl.innerHTML = `<option value="all">كل الأولاد</option>` +
+        data.kids.map(k => `<option value="${k.id}">${k.name}</option>`).join('');
+      if (data.kids.some(k => k.id === prevFilter)) kidFilterEl.value = prevFilter;
+
+      const subKidEl = document.getElementById('subKidId');
+      subKidEl.innerHTML = data.kids.map(k => `<option value="${k.id}">${k.name} - ${k.grade}</option>`).join('');
+
+      document.getElementById('kidsList').innerHTML = data.kids.length
+        ? data.kids.map(k => `
+            <div class="kid-row">
+              <div class="kid-info">
+                <strong>${k.name}</strong>
+                <span>${k.grade || 'بدون مرحلة محددة'}</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn-warning btn-sm" onclick="editKid('${k.id}')">✏️ تعديل</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteKid('${k.id}')">🗑️ حذف</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted)">لا يوجد أولاد مضافون بعد.</p>';
+
+      const activeKid = kidFilterEl.value;
+      const filteredSubs = data.subjects.filter(s => activeKid === 'all' || s.kidId === activeKid);
+
+      const sesSubEl = document.getElementById('sesSubId');
+      sesSubEl.innerHTML = data.subjects.map(s => {
+        const k = data.kids.find(x => x.id === s.kidId);
+        return `<option value="${s.id}">${k ? k.name : ''} | ${s.name} (${s.teacher}) - ${s.price} ج</option>`;
+      }).join('');
+
+      document.getElementById('subjectsTable').innerHTML = filteredSubs.length
+        ? filteredSubs.map(s => {
+            const k = data.kids.find(x => x.id === s.kidId) || {};
+            const total = s.price * s.count;
+            const wa = formatWaLink(s.phone);
+            return `
+              <tr>
+                <td><strong>${k.name || '-'}</strong></td>
+                <td>${k.grade || '-'}</td>
+                <td>${s.name}</td>
+                <td>${s.teacher || '-'}</td>
+                <td>${wa ? `<a class="btn btn-success btn-sm" href="${wa}" target="_blank">واتس</a>` : '-'}</td>
+                <td>${s.price} ج</td>
+                <td>${s.count}</td>
+                <td><strong>${total} ج</strong></td>
+                <td class="actions">
+                  <button class="btn btn-warning btn-sm" onclick="editSubject('${s.id}')">✏️</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteSubject('${s.id}')">🗑️</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">لا توجد مواد مضافة بعد.</td></tr>';
+
+      const filteredSessions = data.sessions.filter(se => {
+        const s = data.subjects.find(x => x.id === se.subId);
+        if (!s) return false;
+        const matchKid = activeKid === 'all' || s.kidId === activeKid;
+        const matchMonth = !filterMonth || se.date.startsWith(filterMonth);
+        return matchKid && matchMonth;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById('sessionsTable').innerHTML = filteredSessions.length
+        ? filteredSessions.map(se => {
+            const s = data.subjects.find(x => x.id === se.subId) || {};
+            const k = data.kids.find(x => x.id === s.kidId) || {};
+            return `
+              <tr>
+                <td>${se.date}</td>
+                <td><strong>${k.name || '-'}</strong></td>
+                <td>${s.name || '-'}</td>
+                <td>${s.teacher || '-'}</td>
+                <td>${se.price} ج</td>
+                <td>
+                  <span class="badge ${se.paid ? 'badge-paid' : 'badge-unpaid'}">
+                    ${se.paid ? 'تم الدفع ✅' : 'لم يُدفع'}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="btn ${se.paid ? 'btn-light' : 'btn-success'} btn-sm" onclick="togglePaid('${se.id}')">
+                    ${se.paid ? 'إلغاء الدفع' : 'علم: وصل ✅'}
+                  </button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteSession('${se.id}')">🗑️</button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد حصص مسجلة لهذا الشهر.</td></tr>';
+
+      const expected = filteredSubs.reduce((sum, s) => sum + (s.price * s.count), 0);
+      const sessionsTotal = filteredSessions.reduce((sum, se) => sum + se.price, 0);
+      const paid = filteredSessions.filter(se => se.paid).reduce((sum, se) => sum + se.price, 0);
+      const due = sessionsTotal - paid;
+
+      document.getElementById('statExpected').textContent = expected + ' ج';
+      document.getElementById('statSessionsTotal').textContent = sessionsTotal + ' ج';
+      document.getElementById('statPaid').textContent = paid + ' ج';
+      document.getElementById('statDue').textContent = due + ' ج';
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    initDates();
+    renderAll();
+  </script>
+</body>
+</html>
